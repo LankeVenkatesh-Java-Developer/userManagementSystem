@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: topbar('Register')}"></header>
+
+<main class="page-main">
+<div class="auth-wrap">
+    <div class="container">
+        <div class="auth-card">
+            <div class="card portal-card">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="app-brand-mark mx-auto mb-2" style="width:44px;height:44px;font-size:1.2rem;">A</div>
+                        <h4 class="mb-1">Create your account</h4>
+                        <div class="text-muted">Join the Ashok IT Counsellors Portal</div>
+                    </div>
+
+                    <div id="registerAlert" class="alert alert-danger d-none" role="alert"></div>
+
+                    <form id="registerForm" novalidate>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name"
+                                   placeholder="Enter your full name" required maxlength="100">
+                            <div class="invalid-feedback">Full name is required.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                   placeholder="you@example.com" required maxlength="150">
+                            <div class="invalid-feedback">Please enter a valid email address.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Mobile Number <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" id="phone" name="phone"
+                                   placeholder="10-digit mobile number" required maxlength="15"
+                                   pattern="[6-9][0-9]{9}">
+                            <div class="invalid-feedback">Enter a valid 10-digit mobile number.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="password" name="password"
+                                       placeholder="Min 8 chars, upper, lower &amp; digit" required>
+                                <button class="btn btn-outline-secondary toggle-password" type="button"
+                                        data-target="password">Show</button>
+                            </div>
+                            <div class="form-text">At least 8 characters with uppercase, lowercase and a digit.</div>
+                            <div class="invalid-feedback d-block d-none" id="passwordError"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="confirmPassword" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                                   placeholder="Re-enter your password" required>
+                            <div class="invalid-feedback">Passwords do not match.</div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-portal btn-lg" id="registerBtn">
+                                <span class="spinner-border spinner-border-sm d-none" id="registerSpinner"></span>
+                                Register
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <span class="text-muted">Already registered?</span>
+                        <a th:href="@{/login}" class="fw-semibold">Sign in</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('registerForm');
+        const alertEl = document.getElementById('registerAlert');
+        const btn = document.getElementById('registerBtn');
+        const spinner = document.getElementById('registerSpinner');
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirmPassword');
+        const passwordError = document.getElementById('passwordError');
+
+        const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?]{8,}$/;
+
+        function setValid(input, valid) {
+            input.classList.toggle('is-invalid', !valid);
+            input.classList.toggle('is-valid', valid);
+        }
+
+        password.addEventListener('input', function () {
+            if (password.value && !passwordRegex.test(password.value)) {
+                passwordError.textContent = 'Password must be at least 8 characters with uppercase, lowercase and a digit.';
+                passwordError.classList.remove('d-none');
+            } else {
+                passwordError.classList.add('d-none');
+            }
+            if (confirmPassword.value) {
+                setValid(confirmPassword, confirmPassword.value === password.value);
+            }
+        });
+
+        confirmPassword.addEventListener('input', function () {
+            setValid(confirmPassword, confirmPassword.value === password.value && confirmPassword.value !== '');
+        });
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            alertEl.classList.add('d-none');
+
+            let valid = true;
+            ['name', 'email', 'phone', 'password', 'confirmPassword'].forEach(function (id) {
+                const input = document.getElementById(id);
+                const ok = input.checkValidity();
+                setValid(input, ok);
+                if (!ok) valid = false;
+            });
+
+            if (password.value && !passwordRegex.test(password.value)) {
+                valid = false;
+                passwordError.classList.remove('d-none');
+            }
+            if (password.value !== confirmPassword.value) {
+                valid = false;
+                setValid(confirmPassword, false);
+            }
+            if (!valid) return;
+
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+
+            try {
+                const res = await Portal.apiFetch('/api/v1/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        name: document.getElementById('name').value.trim(),
+                        email: document.getElementById('email').value.trim(),
+                        phone: document.getElementById('phone').value.trim(),
+                        password: password.value,
+                        confirmPassword: confirmPassword.value
+                    })
+                });
+                const body = await res.json().catch(() => null);
+
+                if (res.ok) {
+                    window.location.href = '/login?registered=1';
+                    return;
+                }
+                Portal.renderApiError(alertEl, body, 'Registration failed. Please try again.');
+            } catch (err) {
+                Portal.renderApiError(alertEl, null);
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('d-none');
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Counsellors')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: topbar('Manage Counsellors')}"></header>
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+<main class="page-main">
+<div class="container-fluid px-3 px-lg-4 py-4" style="max-width: 1200px;">
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h4 class="mb-0">Counsellor Accounts</h4>
+        <button class="btn btn-portal btn-sm ms-auto" id="createBtn" type="button">+ New Account</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="card section-card">
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="searchInput">Search</label>
+                    <input type="text" class="form-control" id="searchInput" placeholder="Name, email or phone">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="statusFilter">Status</label>
+                    <select class="form-select" id="statusFilter">
+                        <option value="">All</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="DISABLED">Disabled</option>
+                        <option value="PENDING">Pending</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="roleFilter">Role</label>
+                    <select class="form-select" id="roleFilter">
+                        <option value="">All</option>
+                        <option value="COUNSELLOR">Counsellor</option>
+                        <option value="ADMIN">Admin</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-2 d-grid">
+                    <button class="btn btn-outline-secondary" id="searchBtn" type="button">Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card section-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Last Login</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="counsellorBody">
+                        <tr><td colspan="7" class="text-center text-muted py-4">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+            <span class="text-muted small" id="pageInfo"></span>
+            <div class="ms-auto d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-sm" id="prevBtn" type="button">Previous</button>
+                <button class="btn btn-outline-secondary btn-sm" id="nextBtn" type="button">Next</button>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createForm" novalidate>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="cName" maxlength="100" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" id="cEmail" maxlength="150" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mobile Number <span class="text-danger">*</span></label>
+                        <input type="tel" class="form-control" id="cPhone" maxlength="15" pattern="[6-9][0-9]{9}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <select class="form-select" id="cRole">
+                            <option value="COUNSELLOR">Counsellor</option>
+                            <option value="ADMIN">Admin</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="cPassword" required>
+                        <div class="form-text">Min 8 chars with uppercase, lowercase and a digit.</div>
+                    </div>
+                    <div class="mb-1">
+                        <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="cConfirm" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-portal" id="createSubmit">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editForm" novalidate>
+                <input type="hidden" id="eId">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="eName" maxlength="100">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="eEmail" maxlength="150">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mobile Number</label>
+                        <input type="tel" class="form-control" id="ePhone" maxlength="15" pattern="[6-9][0-9]{9}">
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">Role</label>
+                            <select class="form-select" id="eRole">
+                                <option value="COUNSELLOR">Counsellor</option>
+                                <option value="ADMIN">Admin</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="eStatus">
+                                <option value="ACTIVE">Active</option>
+                                <option value="DISABLED">Disabled</option>
+                                <option value="PENDING">Pending</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-portal" id="editSubmit">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal fade" id="resetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Reset Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="resetForm" novalidate>
+                <input type="hidden" id="rId">
+                <div class="modal-body">
+                    <p class="text-muted small" id="resetTarget"></p>
+                    <div class="mb-3">
+                        <label class="form-label">New Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="rPassword" required>
+                    </div>
+                    <div class="mb-1">
+                        <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="rConfirm" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-portal" id="resetSubmit">Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+(function () {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+
+    let state = { page: 0, size: 10, totalPages: 0, totalElements: 0 };
+    let currentUserId = null;
+
+    const createModal = new bootstrap.Modal($('createModal'));
+    const editModal = new bootstrap.Modal($('editModal'));
+    const resetModal = new bootstrap.Modal($('resetModal'));
+
+    function statusPill(status) {
+        const cls = status === 'ACTIVE' ? 'is-active' : 'is-inactive';
+        return '<span class="status-pill ' + cls + '">' + Portal.escapeHtml(status) + '</span>';
+    }
+
+    async function load() {
+        const params = new URLSearchParams({
+            page: state.page, size: state.size,
+            search: $('searchInput').value.trim(),
+            status: $('statusFilter').value,
+            role: $('roleFilter').value
+        });
+        try {
+            const res = await Portal.apiFetch('/api/v1/admin/counsellors?' + params.toString());
+            if (res.status === 401 || res.status === 403) {
+                window.location.href = '/login?error=session';
+                return;
+            }
+            const body = await res.json().catch(() => null);
+            if (!res.ok || !body || !body.data) {
+                Portal.toast('Failed to load counsellors.', 'error');
+                return;
+            }
+            render(body.data);
+        } catch (e) {
+            Portal.toast('Network error.', 'error');
+        }
+    }
+
+    function render(page) {
+        state.page = page.page;
+        state.totalPages = page.totalPages;
+        state.totalElements = page.totalElements;
+        const tbody = $('counsellorBody');
+        tbody.innerHTML = '';
+
+        if (!page.content || page.content.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No accounts found.</td></tr>';
+        } else {
+            page.content.forEach(function (u) {
+                const tr = document.createElement('tr');
+                tr.innerHTML =
+                    '<td><strong>' + Portal.escapeHtml(u.name) + '</strong></td>' +
+                    '<td>' + Portal.escapeHtml(u.email) + '</td>' +
+                    '<td>' + Portal.escapeHtml(u.phone || '-') + '</td>' +
+                    '<td><span class="badge bg-primary">' + Portal.escapeHtml(u.role || 'COUNSELLOR') + '</span></td>' +
+                    '<td>' + statusPill(u.status) + '</td>' +
+                    '<td>' + Portal.formatDateTime(u.lastLoginAt) + '</td>' +
+                    '<td class="text-end text-nowrap">' +
+                        '<button class="btn btn-outline-secondary btn-sm me-1" data-action="edit" data-id="' + u.id + '">Edit</button>' +
+                        '<button class="btn btn-outline-secondary btn-sm me-1" data-action="reset" data-id="' + u.id + '" data-name="' + Portal.escapeHtml(u.name) + '">Reset PW</button>' +
+                        '<button class="btn ' + (u.status === 'ACTIVE' ? 'btn-outline-danger' : 'btn-outline-success') + ' btn-sm" data-action="toggle" data-id="' + u.id + '" data-status="' + u.status + '">' +
+                            (u.status === 'ACTIVE' ? 'Disable' : 'Enable') + '</button>' +
+                    '</td>';
+                tbody.appendChild(tr);
+            });
+        }
+
+        $('pageInfo').textContent = 'Page ' + (state.page + 1) + ' of ' + Math.max(state.totalPages, 1) +
+            ' — ' + state.totalElements + ' account(s)';
+        $('prevBtn').disabled = state.page <= 0;
+        $('nextBtn').disabled = state.page >= state.totalPages - 1;
+    }
+
+    /* Table actions (delegation) */
+    $('counsellorBody').addEventListener('click', async function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action');
+
+        if (action === 'edit') {
+            try {
+                const res = await Portal.apiFetch('/api/v1/admin/counsellors/' + id);
+                const body = await res.json().catch(() => null);
+                if (!res.ok || !body || !body.data) { Portal.toast('Failed to load account.', 'error'); return; }
+                const u = body.data;
+                $('eId').value = u.id;
+                $('eName').value = u.name || '';
+                $('eEmail').value = u.email || '';
+                $('ePhone').value = u.phone || '';
+                $('eRole').value = u.role || 'COUNSELLOR';
+                $('eStatus').value = u.status || 'ACTIVE';
+                editModal.show();
+            } catch (err) { Portal.toast('Network error.', 'error'); }
+        } else if (action === 'reset') {
+            $('rId').value = id;
+            $('resetTarget').textContent = 'Reset password for ' + btn.getAttribute('data-name');
+            $('rPassword').value = '';
+            $('rConfirm').value = '';
+            resetModal.show();
+        } else if (action === 'toggle') {
+            const current = btn.getAttribute('data-status');
+            const newStatus = current === 'ACTIVE' ? 'DISABLED' : 'ACTIVE';
+            const ok = await Portal.confirm(
+                (newStatus === 'DISABLED' ? 'Disable' : 'Enable') + ' this account?',
+                { title: 'Confirm', confirmText: newStatus === 'DISABLED' ? 'Disable' : 'Enable', danger: newStatus === 'DISABLED' });
+            if (!ok) return;
+            try {
+                const res = await Portal.apiFetch('/api/v1/admin/counsellors/' + id, {
+                    method: 'PUT',
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const body = await res.json().catch(() => null);
+                if (res.ok) {
+                    Portal.toast('Account ' + newStatus.toLowerCase() + '.', 'success');
+                    load();
+                } else {
+                    Portal.toast(body && body.message ? body.message : 'Update failed.', 'error');
+                }
+            } catch (err) { Portal.toast('Network error.', 'error'); }
+        }
+    });
+
+    /* Filters */
+    $('searchBtn').addEventListener('click', function () { state.page = 0; load(); });
+    $('searchInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { state.page = 0; load(); } });
+    $('statusFilter').addEventListener('change', function () { state.page = 0; load(); });
+    $('roleFilter').addEventListener('change', function () { state.page = 0; load(); });
+    $('prevBtn').addEventListener('click', function () { if (state.page > 0) { state.page--; load(); } });
+    $('nextBtn').addEventListener('click', function () { if (state.page < state.totalPages - 1) { state.page++; load(); } });
+
+    /* Create */
+    $('createBtn').addEventListener('click', function () {
+        $('createForm').reset();
+        createModal.show();
+    });
+    $('createForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const payload = {
+            name: $('cName').value.trim(),
+            email: $('cEmail').value.trim(),
+            phone: $('cPhone').value.trim(),
+            role: $('cRole').value,
+            password: $('cPassword').value,
+            confirmPassword: $('cConfirm').value
+        };
+        if (payload.password !== payload.confirmPassword) {
+            Portal.toast('Passwords do not match.', 'warning');
+            return;
+        }
+        try {
+            const res = await Portal.apiFetch('/api/v1/admin/counsellors', { method: 'POST', body: JSON.stringify(payload) });
+            const body = await res.json().catch(() => null);
+            if (res.ok) {
+                createModal.hide();
+                Portal.toast('Account created.', 'success');
+                load();
+            } else {
+                Portal.toast(body && body.message ? body.message : 'Create failed.', 'error');
+            }
+        } catch (err) { Portal.toast('Network error.', 'error'); }
+    });
+
+    /* Edit */
+    $('editForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const payload = {
+            name: $('eName').value.trim(),
+            email: $('eEmail').value.trim(),
+            phone: $('ePhone').value.trim(),
+            role: $('eRole').value,
+            status: $('eStatus').value
+        };
+        try {
+            const res = await Portal.apiFetch('/api/v1/admin/counsellors/' + $('eId').value, {
+                method: 'PUT', body: JSON.stringify(payload)
+            });
+            const body = await res.json().catch(() => null);
+            if (res.ok) {
+                editModal.hide();
+                Portal.toast('Account updated.', 'success');
+                load();
+            } else {
+                Portal.toast(body && body.message ? body.message : 'Update failed.', 'error');
+            }
+        } catch (err) { Portal.toast('Network error.', 'error'); }
+    });
+
+    /* Reset password */
+    $('resetForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const payload = { newPassword: $('rPassword').value, confirmPassword: $('rConfirm').value };
+        if (payload.newPassword !== payload.confirmPassword) {
+            Portal.toast('Passwords do not match.', 'warning');
+            return;
+        }
+        try {
+            const res = await Portal.apiFetch('/api/v1/admin/counsellors/' + $('rId').value + '/reset-password', {
+                method: 'PUT', body: JSON.stringify(payload)
+            });
+            const body = await res.json().catch(() => null);
+            if (res.ok) {
+                resetModal.hide();
+                Portal.toast('Password reset successfully.', 'success');
+            } else {
+                Portal.toast(body && body.message ? body.message : 'Reset failed.', 'error');
+            }
+        } catch (err) { Portal.toast('Network error.', 'error'); }
+    });
+
+    load();
+})();
+</script>
+</body>
+</html>

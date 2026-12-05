@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: topbar('My Profile')}"></header>
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+<main class="page-main">
+<div class="container-fluid px-3 px-lg-4 py-4" style="max-width: 1100px;">
+
+    <!-- Profile hero -->
+    <div class="card section-card">
+        <div class="card-body p-0">
+            <div id="heroSkeleton" class="profile-hero">
+                <div class="skeleton profile-avatar-lg"></div>
+                <div class="flex-grow-1">
+                    <div class="skeleton mb-2" style="width: 220px; height: 22px;"></div>
+                    <div class="skeleton mb-2" style="width: 280px; height: 14px;"></div>
+                    <div class="skeleton" style="width: 160px; height: 12px;"></div>
+                </div>
+            </div>
+
+            <div id="heroContent" class="profile-hero d-none">
+                <div class="profile-avatar-lg" id="avatarLg">?</div>
+                <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/gif" class="d-none">
+
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <h3 class="mb-0" id="displayName">-</h3>
+                        <span class="status-pill is-active" id="statusPill">ACTIVE</span>
+                        <span class="badge bg-primary">COUNSELLOR</span>
+                    </div>
+                    <div class="text-muted mt-1" id="displayEmail">-</div>
+                    <div class="text-muted small mt-1" id="displayPhone">-</div>
+
+                    <div class="completion-wrap mt-3" style="max-width: 320px;">
+                        <div class="completion-label">
+                            <span>Profile completion</span>
+                            <span id="completionPct">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" id="completionBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 ms-auto">
+                    <button class="btn btn-portal btn-sm" id="editProfileBtn" type="button">Edit Profile</button>
+                    <a class="btn btn-outline-secondary btn-sm" th:href="@{/change-password}">Change Password</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- Personal -->
+        <div class="col-12 col-lg-6">
+            <div class="card section-card h-100">
+                <div class="card-header">
+                    <span class="section-icon">&#128100;</span> Personal Information
+                </div>
+                <div class="card-body">
+                    <div class="info-grid">
+                        <div class="info-item"><div class="info-label">Full Name</div><div class="info-value" id="piName">-</div></div>
+                        <div class="info-item"><div class="info-label">Email</div><div class="info-value" id="piEmail">-</div></div>
+                        <div class="info-item"><div class="info-label">Mobile Number</div><div class="info-value" id="piPhone">-</div></div>
+                        <div class="info-item"><div class="info-label">Gender</div><div class="info-value" id="piGender">-</div></div>
+                        <div class="info-item"><div class="info-label">Date of Birth</div><div class="info-value" id="piDob">-</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Professional -->
+        <div class="col-12 col-lg-6">
+            <div class="card section-card h-100">
+                <div class="card-header">
+                    <span class="section-icon">&#128188;</span> Professional Information
+                </div>
+                <div class="card-body">
+                    <div class="info-grid" id="proGrid">
+                        <div class="info-item"><div class="info-label">Designation</div><div class="info-value" id="prDesignation">-</div></div>
+                        <div class="info-item"><div class="info-label">Department</div><div class="info-value" id="prDepartment">-</div></div>
+                    </div>
+                    <div class="empty-state py-4" id="proEmpty">
+                        <div class="empty-icon">&#128188;</div>
+                        <div>No professional details added yet.</div>
+                        <button class="btn btn-sm btn-portal mt-2" id="proEmptyEdit" type="button">Add details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address -->
+        <div class="col-12 col-lg-6">
+            <div class="card section-card h-100">
+                <div class="card-header">
+                    <span class="section-icon">&#128205;</span> Address Information
+                </div>
+                <div class="card-body">
+                    <div class="info-grid">
+                        <div class="info-item"><div class="info-label">Address</div><div class="info-value" id="adAddress">-</div></div>
+                        <div class="info-item"><div class="info-label">City</div><div class="info-value" id="adCity">-</div></div>
+                        <div class="info-item"><div class="info-label">State</div><div class="info-value" id="adState">-</div></div>
+                        <div class="info-item"><div class="info-label">Country</div><div class="info-value" id="adCountry">-</div></div>
+                        <div class="info-item"><div class="info-label">Postal Code</div><div class="info-value" id="adPostal">-</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account -->
+        <div class="col-12 col-lg-6">
+            <div class="card section-card h-100">
+                <div class="card-header">
+                    <span class="section-icon">&#128274;</span> Account Information
+                </div>
+                <div class="card-body">
+                    <div class="info-grid">
+                        <div class="info-item"><div class="info-label">Username</div><div class="info-value" id="acEmail">-</div></div>
+                        <div class="info-item"><div class="info-label">Role</div><div class="info-value" id="acRole">-</div></div>
+                        <div class="info-item"><div class="info-label">Account Status</div><div class="info-value" id="acStatus">-</div></div>
+                        <div class="info-item"><div class="info-label">Registered On</div><div class="info-value" id="acCreated">-</div></div>
+                        <div class="info-item"><div class="info-label">Last Login</div><div class="info-value" id="acLastLogin">-</div></div>
+                        <div class="info-item"><div class="info-label">Profile Updated</div><div class="info-value" id="acUpdated">-</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="profileForm" novalidate>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="fName">Full Name</label>
+                            <input type="text" class="form-control" id="fName" maxlength="100">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="fEmail">Email Address</label>
+                            <input type="email" class="form-control" id="fEmail" maxlength="150">
+                            <div class="form-text">Must be unique across counsellors.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="fPhone">Mobile Number</label>
+                            <input type="tel" class="form-control" id="fPhone" maxlength="15" pattern="[6-9][0-9]{9}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="fGender">Gender</label>
+                            <select class="form-select" id="fGender">
+                                <option value="">Select</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                                <option value="Prefer not to say">Prefer not to say</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="fDob">Date of Birth</label>
+                            <input type="date" class="form-control" id="fDob">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="fDesignation">Designation</label>
+                            <input type="text" class="form-control" id="fDesignation" maxlength="100" placeholder="e.g. Education Counsellor">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="fDepartment">Department</label>
+                            <input type="text" class="form-control" id="fDepartment" maxlength="100" placeholder="e.g. Student Counselling">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="fAddress">Address</label>
+                            <input type="text" class="form-control" id="fAddress" maxlength="255">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="fCity">City</label>
+                            <input type="text" class="form-control" id="fCity" maxlength="100">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="fState">State</label>
+                            <input type="text" class="form-control" id="fState" maxlength="100">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="fCountry">Country</label>
+                            <input type="text" class="form-control" id="fCountry" maxlength="100">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="fPostal">Postal Code</label>
+                            <input type="text" class="form-control" id="fPostal" maxlength="10" pattern="[1-9][0-9]{5}">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary" id="resetFormBtn">Reset</button>
+                    <button type="submit" class="btn btn-portal" id="saveProfileBtn">
+                        <span class="spinner-border spinner-border-sm d-none" id="saveSpinner"></span>
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+(function () {
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+    let profile = null;
+    let originalProfile = null;
+
+    const FIELD_MAP = {
+        name: 'fName', email: 'fEmail', phone: 'fPhone', gender: 'fGender',
+        dateOfBirth: 'fDob', designation: 'fDesignation', department: 'fDepartment',
+        address: 'fAddress', city: 'fCity', state: 'fState', country: 'fCountry',
+        postalCode: 'fPostal'
+    };
+
+    function setText(id, value) {
+        const el = $(id);
+        if (!el) return;
+        el.textContent = (value === null || value === undefined || value === '') ? '-' : value;
+        el.classList.toggle('is-empty', !value);
+    }
+
+    function render(profileData) {
+        profile = profileData;
+
+        // Hero
+        $('displayName').textContent = profileData.name || 'Counsellor';
+        $('displayEmail').textContent = profileData.email || '';
+        $('displayPhone').textContent = profileData.phone || '';
+
+        const pill = $('statusPill');
+        pill.textContent = profileData.status || 'UNKNOWN';
+        pill.classList.toggle('is-active', profileData.status === 'ACTIVE');
+        pill.classList.toggle('is-inactive', profileData.status !== 'ACTIVE');
+
+        const pct = profileData.profileCompletion || 0;
+        $('completionPct').textContent = pct + '%';
+        $('completionBar').style.width = pct + '%';
+
+        const avatar = $('avatarLg');
+        if (profileData.profileImageUrl) {
+            avatar.innerHTML = '<img src="' + Portal.escapeHtml(profileData.profileImageUrl) + '?t=' + Date.now() + '" alt="Profile photo">';
+        } else {
+            avatar.textContent = Portal.initials(profileData.name);
+        }
+
+        // Sections
+        setText('piName', profileData.name);
+        setText('piEmail', profileData.email);
+        setText('piPhone', profileData.phone);
+        setText('piGender', profileData.gender);
+        setText('piDob', profileData.dateOfBirth ? Portal.formatDate(profileData.dateOfBirth) : null);
+
+        setText('prDesignation', profileData.designation);
+        setText('prDepartment', profileData.department);
+        $('proEmpty').style.display = (profileData.designation || profileData.department) ? 'none' : '';
+
+        setText('adAddress', profileData.address);
+        setText('adCity', profileData.city);
+        setText('adState', profileData.state);
+        setText('adCountry', profileData.country);
+        setText('adPostal', profileData.postalCode);
+
+        setText('acEmail', profileData.email);
+        setText('acRole', profileData.role);
+        setText('acStatus', profileData.status);
+        setText('acCreated', Portal.formatDateTime(profileData.createdAt));
+        setText('acLastLogin', profileData.lastLoginAt ? Portal.formatDateTime(profileData.lastLoginAt) : 'Never');
+        setText('acUpdated', Portal.formatDateTime(profileData.updatedAt));
+
+        $('heroSkeleton').classList.add('d-none');
+        $('heroContent').classList.remove('d-none');
+    }
+
+    function fillForm(data) {
+        Object.keys(FIELD_MAP).forEach(function (key) {
+            const el = $(FIELD_MAP[key]);
+            if (!el) return;
+            let value = data[key];
+            if (key === 'dateOfBirth' && value) {
+                value = String(value).substring(0, 10);
+            }
+            el.value = value || '';
+        });
+        originalProfile = JSON.parse(JSON.stringify(data));
+    }
+
+    function collectForm() {
+        const payload = {};
+        Object.keys(FIELD_MAP).forEach(function (key) {
+            const el = $(FIELD_MAP[key]);
+            payload[key] = el ? el.value.trim() : '';
+        });
+        return payload;
+    }
+
+    async function loadProfile() {
+        try {
+            const res = await Portal.apiFetch('/api/v1/users/me');
+            if (res.status === 401 || res.status === 403) {
+                window.location.href = '/login?error=session';
+                return;
+            }
+            const body = await res.json().catch(() => null);
+            if (!res.ok || !body || !body.data) {
+                Portal.toast('Failed to load profile.', 'error');
+                return;
+            }
+            render(body.data);
+        } catch (e) {
+            Portal.toast('Network error while loading profile.', 'error');
+        }
+    }
+
+    /* Edit modal */
+    const modalEl = $('editProfileModal');
+    const modal = new bootstrap.Modal(modalEl);
+
+    $('editProfileBtn').addEventListener('click', function () {
+        if (profile) fillForm(profile);
+        modal.show();
+    });
+    $('proEmptyEdit').addEventListener('click', function () {
+        if (profile) fillForm(profile);
+        modal.show();
+    });
+
+    $('resetFormBtn').addEventListener('click', function () {
+        if (originalProfile) fillForm(originalProfile);
+        document.querySelectorAll('#profileForm .is-invalid').forEach(function (el) { el.classList.remove('is-invalid'); });
+    });
+
+    $('profileForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const payload = collectForm();
+        // Convert empty strings to null so optional fields can be cleared
+        Object.keys(payload).forEach(function (k) { if (payload[k] === '') payload[k] = null; });
+
+        const btn = $('saveProfileBtn');
+        const spinner = $('saveSpinner');
+        btn.disabled = true;
+        spinner.classList.remove('d-none');
+
+        try {
+            const res = await Portal.apiFetch('/api/v1/users/me', {
+                method: 'PUT',
+                body: JSON.stringify(payload)
+            });
+            const body = await res.json().catch(() => null);
+
+            if (res.ok && body && body.data) {
+                render(body.data);
+                modal.hide();
+                Portal.toast('Profile updated successfully.', 'success');
+            } else {
+                Portal.toast(body && body.message ? body.message : 'Failed to update profile.', 'error');
+            }
+        } catch (err) {
+            Portal.toast('Network error. Please try again.', 'error');
+        } finally {
+            btn.disabled = false;
+            spinner.classList.add('d-none');
+        }
+    });
+
+    /* Photo upload */
+    const avatarLg = $('avatarLg');
+    const photoInput = $('photoInput');
+
+    avatarLg.addEventListener('click', function () { photoInput.click(); });
+    avatarLg.title = 'Click to change photo';
+    avatarLg.style.cursor = 'pointer';
+
+    // Add a visible camera badge
+    const badge = document.createElement('span');
+    badge.className = 'avatar-upload-btn';
+    badge.innerHTML = '&#128247;';
+    badge.title = 'Change photo';
+    badge.addEventListener('click', function (e) { e.stopPropagation(); photoInput.click(); });
+    avatarLg.appendChild(badge);
+
+    photoInput.addEventListener('change', async function () {
+        const file = photoInput.files && photoInput.files[0];
+        photoInput.value = '';
+        if (!file) return;
+
+        if (file.size > 2 * 1024 * 1024) {
+            Portal.toast('Image size must not exceed 2 MB.', 'warning');
+            return;
+        }
+
+        const fd = new FormData();
+        fd.append('file', file);
+
+        try {
+            const res = await Portal.apiFetch('/api/v1/users/me/photo', { method: 'POST', body: fd });
+            const body = await res.json().catch(() => null);
+            if (res.ok && body && body.data) {
+                render(body.data);
+                Portal.toast('Profile photo updated.', 'success');
+            } else {
+                Portal.toast(body && body.message ? body.message : 'Photo upload failed.', 'error');
+            }
+        } catch (e) {
+            Portal.toast('Network error during upload.', 'error');
+        }
+    });
+
+    loadProfile();
+})();
+</script>
+</body>
+</html>
